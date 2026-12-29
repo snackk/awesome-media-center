@@ -170,6 +170,13 @@ The LAPI (port 8080) publishes **no host port**: it is reached only by Traefik v
 3. Write that value (no trailing newline) to `${CONFIG_ROOT}/traefik/crowdsec-bouncer-key` — a file, not a `.env` variable, because `traefik/data/config.yml` is read by Traefik's file provider, which doesn't substitute `${VAR}` the way compose labels do.
 4. Only then `cd traefik && docker compose up -d` (or restart it if already running) — it reads the key from that file at request time, so it must exist first.
 
+**Emby HLS whitelist** (`crowdsec/emby-hls-whitelist.yaml`): Emby's web player requests HLS subtitles as many small, uniquely numbered `.vtt` files, which `crowdsecurity/http-crawl-non_statics` mistakes for a crawler and bans for 4 hours (every public service then returns 403). The whitelist exempts only successful or player-cancelled segment requests on the `emby.` host. To check for and lift a wrong ban:
+
+```bash
+docker exec crowdsec cscli decisions list
+docker exec crowdsec cscli decisions delete --ip <your-ip>
+```
+
 A tailnet-only web dashboard (`cscli dashboard`, published the same way as Portainer/Radarr/etc.) is a planned follow-up, not yet implemented — its exact setup command/image has changed across CrowdSec releases and needs checking against the installed version (`docker exec crowdsec cscli version`) before wiring it in.
 
 ### Tailscale

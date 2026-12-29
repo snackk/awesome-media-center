@@ -1,0 +1,13 @@
+# Emby's web player fetches HLS subtitles as one numbered .vtt file per segment.
+# CrowdSec does not treat .vtt as a static resource, so buffering a film looks like
+# an aggressive crawl (crowdsecurity/http-crawl-non_statics) and bans the viewer.
+#
+# Only successful (200/206) or player-cancelled (499) segment requests are exempt:
+# 401/403/404 responses and every other Emby path still count towards a ban.
+name: snackk/emby-hls-whitelist
+description: "Whitelist Emby HLS segments (video, audio and subtitles)"
+filter: "evt.Meta.service == 'http' && evt.Meta.log_type in ['http_access-log', 'http_error-log'] && evt.Meta.target_fqdn startsWith 'emby.'"
+whitelist:
+  reason: "Emby HLS segments"
+  expression:
+    - evt.Meta.http_verb in ['GET', 'HEAD'] && evt.Meta.http_status in ['200', '206', '499'] && evt.Meta.http_path matches '(?i)^/(emby/)?(videos|audio)/[^/]+/hls1?/[^/]+/[0-9]+\\.[a-z0-9]+(\\?|$)'

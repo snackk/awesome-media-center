@@ -12,6 +12,7 @@ services:
       - ${CONFIG_ROOT:?Set CONFIG_ROOT in .env}/crowdsec/config:/etc/crowdsec
       - ${CONFIG_ROOT:?Set CONFIG_ROOT in .env}/crowdsec/data:/var/lib/crowdsec/data
       - ./acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - ./emby-hls-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/emby-hls-whitelist.yaml:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     security_opt:
       - no-new-privileges:true
